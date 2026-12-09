@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sydney Trip Hub — 17–28 Dec 2026</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 20px; line-height: 1.5; }
+  h1 { margin-bottom: 0; } .sub { color: #555; margin-top: 4px; }
+  .day { border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin: 14px 0; }
+  .day h2 { margin: 0 0 8px; font-size: 1.1rem; }
+  .act { padding: 10px 0; border-top: 1px solid #eee; }
+  .act:first-of-type { border-top: 0; }
+  .meta { color: #555; font-size: .9rem; }
+  .names { margin: 6px 0; } .chip { display: inline-block; background: #e8f0fe; border-radius: 999px; padding: 2px 10px; margin: 2px; font-size: .9rem; }
+  button { border-radius: 999px; border: 1px solid #1a73e8; background: #fff; color: #1a73e8; padding: 6px 14px; cursor: pointer; }
+  button.joined { background: #1a73e8; color: #fff; }
+  button:disabled { opacity: .5; cursor: wait; }
+  input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
+  #status { color: #555; font-size: .9rem; }
+  .badge { display: inline-block; font-size: .8rem; border-radius: 999px; padding: 2px 8px; background: #eee; }
+  .badge.booked { background: #d9ead3; }
+</style>
+</head>
+<body>
+<h1>🌏 Sydney Trip Hub</h1>
+<p class="sub">17–28 Dec 2026 · Scoot TR42 out, TR43 home · Booking ref BIZIXR</p>
+
+<label>Your name: <input id="myName" placeholder="e.g. Farhan" autocomplete="name"></label>
+<p id="status">Loading the latest plan from the sheet…</p>
+<div id="plan"></div>
+
+<p class="meta">Names are saved straight into the shared Google Sheet — no need to open the sheet yourself.
+Bookings are still marked in the sheet. <a href="https://docs.google.com/spreadsheets/d/1prRDPi8UViSXnFwl7qCN5mudoiCpepxCeE2XH40ZGhU/edit">Open the sheet</a></p>
+
+<script>
+// ---- config: paste your deployed Apps Script web app URL here ----
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8oumvGpOlQXzSxMyBbtKCVyKb-U3OKyoJq2Yn8WpEr9lZ6W0CtozcHPNtLyLDQ2Qyjw/exec';
+const SHEET_ID = '1prRDPi8UViSXnFwl7qCN5mudoiCpepxCeE2XH40ZGhU';
+// Plan & votes tab gid 0, Bookings tab gid 250984742
+const PLAN_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0`;
+
+const statusEl = document.getElementById('status');
+const planEl = document.getElementById('plan');
+const nameInput = document.getElementById('myName');
+nameInput.value = localStorage.getItem('sydneyHubName') || '';
+nameInput.addEventListener('change', () => localStorage.setItem('sydneyHubName', nameInput.value.trim()));
+
+function parseCSV(text) {
+  // Minimal CSV parser handling quoted cells
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') { if (text[i+1] === '"') { cur += '"'; i++; } else q = false; }
+      else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i+1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
+    else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ''));
+}
+
+async function loadPlan() {
+  try {
+    const res = await fetch(PLAN_CSV);
+    const rows = parseCSV(await res.text());
+    render(rows.slice(1)); // skip header
+    statusEl.textContent = 'Live from the sheet · tap “I’m in” to add your name.';
+  } catch (err) {
+    statusEl.textContent = 'Could not reach the sheet right now — check your connection and refresh.';
+  }
+}
+
+function render(rows) {
+  const myName = nameInput.value.trim();
+  const byDay = {};
+  rows.forEach(r => {
+    const [date, activity, time, cost, link, status, who, notes] = r;
+    (byDay[date] = byDay[date] || []).push({ activity, time, cost, link, status, who, notes });
+  });
+  planEl.innerHTML = '';
+  Object.entries(byDay).forEach(([date, acts]) => {
+    const day = document.createElement('section');
+    day.className = 'day';
+    day.innerHTML = `<h2>${date}</h2>`;
+    acts.forEach(a => {
+      const names = (a.who || '').split(',').map(s => s.trim()).filter(Boolean);
+      const joined = myName && names.includes(myName);
+      const div = document.createElement('div');
+      div.className = 'act';
+      div.innerHTML = `<strong>${a.activity}</strong> ` +
+        (a.status ? `<span class="badge ${/Booked/.test(a.status) ? 'booked' : ''}">${a.status}</span>` : '') +
+        `<div class="meta">${[a.time, a.cost].filter(Boolean).join(' · ')}${a.link && a.link !== '-' ? ` · <a href="${a.link}" target="_blank" rel="noopener">Book</a>` : ''}</div>` +
+        (a.notes ? `<div class="meta">${a.notes}</div>` : '') +
+        `<div class="names">${names.length ? names.map(n => `<span class="chip">${n}</span>`).join('') : '<span class="meta">No one in yet</span>'}</div>`;
+      const btn = document.createElement('button');
+      btn.textContent = joined ? '✓ I’m in — tap to leave' : 'I’m in';
+      btn.className = joined ? 'joined' : '';
+      btn.onclick = () => toggleName(date, a.activity, joined, btn);
+      div.appendChild(btn);
+      day.appendChild(div);
+    });
+    planEl.appendChild(day);
+  });
+}
+
+async function toggleName(date, activity, joined, btn) {
+  const name = nameInput.value.trim();
+  if (!name) { alert('Type your name at the top first.'); nameInput.focus(); return; }
+  if (SCRIPT_URL.includes('PASTE_YOUR')) { alert('The hub is not wired up to save yet — Abel is still setting up the link.'); return; }
+  btn.disabled = true;
+  statusEl.textContent = 'Saving…';
+  try {
+    // No Content-Type header: Apps Script cannot answer a CORS preflight,
+    // so we send as text/plain and re-read the sheet to confirm.
+    await fetch(SCRIPT_URL, {
+      method: 'POST', mode: 'no-cors',
+      body: JSON.stringify({ name, date, activity, action: joined ? 'remove' : 'add' })
+    });
+    localStorage.setItem('sydneyHubName', name);
+    await new Promise(r => setTimeout(r, 1500)); // give the sheet a moment
+    await loadPlan();
+    statusEl.textContent = joined ? 'Removed you from the sheet.' : 'Added you to the sheet ✓';
+  } catch (err) {
+    statusEl.textContent = 'Save may have failed — refresh and check if your name is there.';
+  } finally { btn.disabled = false; }
+}
+
+nameInput.addEventListener('change', loadPlan);
+loadPlan();
+</script>
+</body>
+</html>
