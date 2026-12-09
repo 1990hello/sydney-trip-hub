@@ -63,14 +63,18 @@ function parseCSV(text) {
   return rows.filter(r => r.some(x => x.trim() !== ''));
 }
 
+let lastRows = [];
 async function loadPlan() {
   try {
     const res = await fetch(PLAN_CSV);
     const rows = parseCSV(await res.text());
-    render(rows.slice(1)); // skip header
+    lastRows = rows.slice(1); // skip header
+    render(lastRows);
     statusEl.textContent = 'Live from the sheet · tap “I’m in” to add your name.';
+    return lastRows;
   } catch (err) {
     statusEl.textContent = 'Could not reach the sheet right now — check your connection and refresh.';
+    return lastRows;
   }
 }
 
@@ -114,16 +118,24 @@ async function toggleName(date, activity, joined, btn) {
   btn.disabled = true;
   statusEl.textContent = 'Saving…';
   try {
-    // No Content-Type header: Apps Script cannot answer a CORS preflight,
-    // so we send as text/plain and re-read the sheet to confirm.
-    await fetch(SCRIPT_URL, {
-      method: 'POST', mode: 'no-cors',
-      body: JSON.stringify({ name, date, activity, action: joined ? 'remove' : 'add' })
-    });
+    // Write via GET, not POST: a POST to an Apps Script /exec URL is
+    // redirected by Google and the body is lost, so the name never arrived.
+    // A GET keeps its parameters through the redirect.
+    // mode 'no-cors' means we cannot read the reply, so we verify by
+    // re-reading the sheet and only then claim it worked.
+    const url = SCRIPT_URL + '?' + new URLSearchParams({
+      name, date, activity, action: joined ? 'remove' : 'add'
+    }).toString();
+    await fetch(url, { mode: 'no-cors' });
     localStorage.setItem('sydneyHubName', name);
-    await new Promise(r => setTimeout(r, 1500)); // give the sheet a moment
-    await loadPlan();
-    statusEl.textContent = joined ? 'Removed you from the sheet.' : 'Added you to the sheet ✓';
+    await new Promise(r => setTimeout(r, 2000)); // give the sheet a moment
+    const rows = await loadPlan();
+    const row = rows.find(r => r[0] === date && r[1] === activity);
+    const names = row ? String(row[6] || '').split(',').map(s => s.trim()).filter(Boolean) : [];
+    const present = names.includes(name);
+    if (!joined && present) statusEl.textContent = 'Added you to the sheet ✓';
+    else if (joined && !present) statusEl.textContent = 'Removed you from the sheet.';
+    else statusEl.textContent = 'Save did not go through — please tap again, or add your name in the sheet directly.';
   } catch (err) {
     statusEl.textContent = 'Save may have failed — refresh and check if your name is there.';
   } finally { btn.disabled = false; }
