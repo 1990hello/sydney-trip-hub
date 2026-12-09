@@ -5,40 +5,154 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sydney Trip Hub — 17–28 Dec 2026</title>
 <style>
-  body { font-family: system-ui, sans-serif; max-width: 760px; margin: 0 auto; padding: 20px; line-height: 1.5; }
-  h1 { margin-bottom: 0; } .sub { color: #555; margin-top: 4px; }
-  .day { border: 1px solid #ddd; border-radius: 12px; padding: 14px; margin: 14px 0; }
-  .day h2 { margin: 0 0 8px; font-size: 1.1rem; }
-  .act { padding: 10px 0; border-top: 1px solid #eee; }
-  .act:first-of-type { border-top: 0; }
-  .meta { color: #555; font-size: .9rem; }
-  .names { margin: 6px 0; } .chip { display: inline-block; background: #e8f0fe; border-radius: 999px; padding: 2px 10px; margin: 2px; font-size: .9rem; }
-  button { border-radius: 999px; border: 1px solid #1a73e8; background: #fff; color: #1a73e8; padding: 6px 14px; cursor: pointer; }
-  button.joined { background: #1a73e8; color: #fff; }
-  button:disabled { opacity: .5; cursor: wait; }
-  input { padding: 8px 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 1rem; }
-  #status { color: #555; font-size: .9rem; }
-  .badge { display: inline-block; font-size: .8rem; border-radius: 999px; padding: 2px 8px; background: #eee; }
-  .badge.booked { background: #d9ead3; }
+  :root {
+    --bg: #E9EFF2; --card: #fff; --border: #E2E8EA;
+    --ink: #122E2B; --body: #4B5E66; --muted: #6B7A80;
+    --accent: #D9481F; --accent2: #E8541E; --banner: #0E3A34; --teal: #0F766E;
+    --mint-bg: #D9F2E3; --mint-tx: #14663A;
+    --grey-bg: #E6EEF0; --grey-tx: #3D4F57;
+    --amber-bg: #FDF0C5; --amber-tx: #8A6D00;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--body); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; }
+  .hero-img { height: 200px; border-radius: 18px; box-shadow: 0 8px 24px rgba(18,46,43,.12);
+    background: linear-gradient(180deg, #F7C9A8 0%, #F2A38A 34%, #7FB3B0 68%, #2E7F9E 100%);
+    display: flex; align-items: flex-end; padding: 18px 22px; color: #fff; }
+  .hero-img span { font-size: 15px; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
+  .eyebrow { color: var(--accent); font-weight: 800; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; margin: 28px 0 6px; }
+  h1 { color: var(--ink); font-size: 58px; line-height: 1.05; margin: 0 0 12px; font-weight: 800; letter-spacing: -0.02em; }
+  .intro { font-size: 18px; margin: 0 0 18px; max-width: 720px; }
+  .pill { display: inline-block; background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 8px 16px; font-size: 15px; color: var(--ink); }
+  .pill b { color: var(--accent); }
+  .banner { background: var(--banner); color: #fff; border-radius: 16px; padding: 20px 22px; margin: 22px 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .banner .t { font-size: 17px; font-weight: 600; }
+  .banner a { background: var(--accent2); color: #fff; font-weight: 700; text-decoration: none; border-radius: 10px; padding: 10px 18px; font-size: 14px; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 0 0 22px; }
+  .fact { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .fact .l { color: var(--accent); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  .fact .v { color: var(--ink); font-weight: 700; font-size: 16px; margin-top: 4px; }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 28px; }
+  .nav a { background: #fff; border: 1px solid var(--border); border-radius: 999px; padding: 9px 16px; color: var(--ink); font-weight: 700; font-size: 15px; text-decoration: none; }
+  h2 { color: var(--ink); font-size: 30px; font-weight: 800; margin: 36px 0 4px; }
+  .sub { color: var(--muted); font-size: 15px; margin: 0 0 16px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 16px rgba(18,46,43,.06); padding: 20px; }
+  .flight .code { color: var(--accent); font-weight: 800; font-size: 14px; }
+  .flight .route { color: var(--ink); font-weight: 800; font-size: 20px; margin: 6px 0; }
+  .flight .det { color: var(--muted); font-size: 14px; }
+  .flight hr { border: none; border-top: 1px dashed var(--border); margin: 14px 0 10px; }
+  .daycard h3 { display: flex; align-items: baseline; gap: 12px; margin: 0 0 6px; }
+  .daycard .num { color: var(--teal); font-size: 38px; font-weight: 800; line-height: 1; }
+  .daycard .wd { color: var(--ink); font-size: 18px; font-weight: 800; }
+  .daycard .mo { color: var(--muted); font-size: 14px; }
+  .daycard hr { border: none; border-top: 1px solid var(--border); margin: 10px 0 4px; }
+  .act { padding: 12px 0; border-top: 1px dashed var(--border); }
+  .act:first-of-type { border-top: none; }
+  .act .row { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .act .title { color: var(--ink); font-weight: 700; font-size: 16px; }
+  .act .det { color: var(--muted); font-size: 14px; margin-top: 3px; }
+  .act .det b { color: var(--body); }
+  .badge { flex-shrink: 0; display: inline-block; font-size: 12px; font-weight: 800; border-radius: 999px; padding: 3px 10px; background: var(--grey-bg); color: var(--grey-tx); }
+  .badge::before { content: "● "; font-size: 9px; }
+  .badge.booked { background: var(--mint-bg); color: var(--mint-tx); }
+  .badge.notbooked { background: var(--amber-bg); color: var(--amber-tx); }
+  .chip { display: inline-block; background: #E8F0FE; border-radius: 999px; padding: 2px 10px; margin: 2px; font-size: 13px; color: var(--ink); }
+  .names { margin: 8px 0 4px; }
+  .btn { border: none; border-radius: 10px; background: var(--teal); color: #fff; font-weight: 700; font-size: 14px; padding: 9px 16px; cursor: pointer; margin-top: 8px; }
+  .btn.joined { background: var(--teal); opacity: .85; }
+  .btn:disabled { opacity: .5; cursor: wait; }
+  .booklink { display: inline-block; margin-top: 8px; background: var(--teal); color: #fff; font-weight: 700; font-size: 14px; padding: 8px 14px; border-radius: 10px; text-decoration: none; }
+  .namecard { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .namecard input { padding: 10px 12px; border: 1px solid #ccc; border-radius: 10px; font-size: 16px; }
+  .namecard label { color: var(--ink); font-weight: 700; }
+  #status { color: var(--muted); font-size: 14px; margin: 10px 0 0; }
+  .people { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .person { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px 10px; text-align: center; }
+  .person .av { width: 56px; height: 56px; border-radius: 50%; background: var(--teal); color: #fff; font-size: 24px; font-weight: 800; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; }
+  .person .nm { color: var(--ink); font-weight: 700; font-size: 16px; }
+  .person .rl { color: var(--muted); font-size: 13px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; margin-top: 40px; }
+  @media (max-width: 720px) {
+    h1 { font-size: 40px; } .grid2 { grid-template-columns: 1fr; }
+    .facts { grid-template-columns: 1fr 1fr; } .people { grid-template-columns: repeat(3, 1fr); }
+  }
 </style>
 </head>
 <body>
-<h1>🌏 Sydney Trip Hub</h1>
-<p class="sub">17–28 Dec 2026 · Scoot TR42 out, TR43 home · Booking ref BIZIXR</p>
+<div class="wrap">
 
-<label>Your name: <input id="myName" placeholder="e.g. Farhan" autocomplete="name"></label>
-<p id="status">Loading the latest plan from the sheet…</p>
-<div id="plan"></div>
+  <div class="hero-img"><span>🌉 Sydney Harbour at sunset</span></div>
+  <div class="eyebrow">Thu 17 — Mon 28 December 2026</div>
+  <h1>Sydney Trip Hub</h1>
+  <p class="intro">Twelve days in Sydney with friends — badminton and basketball, Manly by kayak, the Blue Mountains on Christmas Day, and a KTV farewell.<br>Everything is public transport, based near Lidcombe station.</p>
+  <span class="pill" id="countdown"><b>…</b></span>
 
-<p class="meta">Names are saved straight into the shared Google Sheet — no need to open the sheet yourself.
-Bookings are still marked in the sheet. <a href="https://docs.google.com/spreadsheets/d/1prRDPi8UViSXnFwl7qCN5mudoiCpepxCeE2XH40ZGhU/edit">Open the sheet</a></p>
+  <div class="banner">
+    <div class="t" id="bannerText">Trip starts soon · 12 days · Sydney · Public transport</div>
+    <a href="#flights">Jump to flights</a>
+  </div>
+
+  <div class="facts">
+    <div class="fact"><div class="l">Dates</div><div class="v">Thu 17 Dec – Mon 28 Dec 2026</div></div>
+    <div class="fact"><div class="l">Base</div><div class="v">Lidcombe, Sydney</div></div>
+    <div class="fact"><div class="l">Getting around</div><div class="v">Public transport only</div></div>
+    <div class="fact"><div class="l">Flights</div><div class="v">Scoot TR42 / TR43 · BIZIXR</div></div>
+  </div>
+
+  <div class="card namecard">
+    <label for="myName">Your name:</label>
+    <input id="myName" placeholder="e.g. Abel" autocomplete="name">
+    <span style="font-size:14px">Type your name, then tap “I’m in” on any activity — it saves straight into the shared sheet.</span>
+    <p id="status">Loading the latest plan from the sheet…</p>
+  </div>
+
+  <div class="nav">
+    <a href="#flights">✈️ Flights</a><a href="#daybyday">📅 Day by day</a><a href="#whosgoing">👥 Who’s going</a><a href="#bookings">🧾 Bookings</a><a href="#extras">✨ Possible extras</a>
+  </div>
+
+  <h2 id="flights">✈️ Flights</h2>
+  <p class="sub">Scoot both ways. Times are local. No meals included — pre-order up to 72 hours before departure.</p>
+  <div class="grid2">
+    <div class="card flight">
+      <div class="code">TR42 · Scoot</div>
+      <div class="route">Singapore (SIN) → Sydney (SYD)</div>
+      <div class="det">Thu 17 Dec · Departs <b>07:55</b> · Arrives <b>18:50</b> · Terminal 1</div>
+      <hr><div class="det">Flight time 7h 55m · B787-9 · Booking BIZIXR</div>
+    </div>
+    <div class="card flight">
+      <div class="code">TR43 · Scoot</div>
+      <div class="route">Sydney (SYD) → Singapore (SIN)</div>
+      <div class="det">Mon 28 Dec · Departs <b>20:05</b> · Arrives <b>01:20 Tue 29 Dec</b> · Terminal 1</div>
+      <hr><div class="det">Flight time 8h 15m · B787-9 · Booking BIZIXR</div>
+    </div>
+  </div>
+
+  <h2 id="daybyday">📅 Day by day</h2>
+  <p class="sub">Tap “I’m in” to add your name — it saves straight into the shared Google Sheet.</p>
+  <div class="grid2" id="plan"></div>
+
+  <h2 id="whosgoing">👥 Who’s going</h2>
+  <p class="sub" id="whoSub">Everyone on the plan, from the sheet.</p>
+  <div class="people" id="people"></div>
+
+  <h2 id="bookings">🧾 Bookings</h2>
+  <p class="sub">What’s booked, and what’s still to book — live from the sheet.</p>
+  <div class="grid2" id="bookingList"></div>
+
+  <h2 id="extras">✨ Possible extras</h2>
+  <p class="sub">Ideas to add if the group wants more — not booked yet.</p>
+  <div class="grid2" id="extrasList"></div>
+
+  <footer>Sydney Trip Hub · Thu 17 – Mon 28 December 2026 · <a href="https://docs.google.com/spreadsheets/d/1prRDPi8UViSXnFwl7qCN5mudoiCpepxCeE2XH40ZGhU/edit">Open the shared sheet</a></footer>
+</div>
 
 <script>
-// ---- config: paste your deployed Apps Script web app URL here ----
+// ---- config ----
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx8oumvGpOlQXzSxMyBbtKCVyKb-U3OKyoJq2Yn8WpEr9lZ6W0CtozcHPNtLyLDQ2Qyjw/exec';
 const SHEET_ID = '1prRDPi8UViSXnFwl7qCN5mudoiCpepxCeE2XH40ZGhU';
-// Plan & votes tab gid 0, Bookings tab gid 250984742
 const PLAN_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=0`;
+const BOOK_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=250984742`;
 
 const statusEl = document.getElementById('status');
 const planEl = document.getElementById('plan');
@@ -46,8 +160,16 @@ const nameInput = document.getElementById('myName');
 nameInput.value = localStorage.getItem('sydneyHubName') || '';
 nameInput.addEventListener('change', () => localStorage.setItem('sydneyHubName', nameInput.value.trim()));
 
+// Countdown
+(function () {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const dep = new Date(2026, 11, 17); // 17 Dec 2026
+  const days = Math.max(0, Math.round((dep - today) / 86400000));
+  document.getElementById('countdown').innerHTML = `<b>${days} days</b> until TR42 leaves Singapore — Thu 17 Dec, 07:55`;
+  document.getElementById('bannerText').textContent = `Trip starts in ${days} days · 12 days · Sydney · Public transport`;
+})();
+
 function parseCSV(text) {
-  // Minimal CSV parser handling quoted cells
   const rows = []; let row = [], cur = '', q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
@@ -63,12 +185,21 @@ function parseCSV(text) {
   return rows.filter(r => r.some(x => x.trim() !== ''));
 }
 
+const WD = { 'Thu':'Thursday','Fri':'Friday','Sat':'Saturday','Sun':'Sunday','Mon':'Monday','Tue':'Tuesday','Wed':'Wednesday' };
+function badgeFor(status) {
+  const s = (status || '').trim();
+  if (!s) return { text: 'Planned', cls: '' };
+  if (/Booked/.test(s)) return { text: 'Booked', cls: 'booked' };
+  if (/Not booked/.test(s)) return { text: 'Not booked', cls: 'notbooked' };
+  return { text: s, cls: '' };
+}
+
 let lastRows = [];
 async function loadPlan() {
   try {
     const res = await fetch(PLAN_CSV);
     const rows = parseCSV(await res.text());
-    lastRows = rows.slice(1); // skip header
+    lastRows = rows.slice(1);
     render(lastRows);
     statusEl.textContent = 'Live from the sheet · tap “I’m in” to add your name.';
     return lastRows;
@@ -81,56 +212,84 @@ async function loadPlan() {
 function render(rows) {
   const myName = nameInput.value.trim();
   const byDay = {};
+  const order = [];
   rows.forEach(r => {
     const [date, activity, time, cost, link, status, who, notes] = r;
-    (byDay[date] = byDay[date] || []).push({ activity, time, cost, link, status, who, notes });
+    if (!byDay[date]) { byDay[date] = []; order.push(date); }
+    byDay[date].push({ activity, time, cost, link, status, who, notes });
   });
   planEl.innerHTML = '';
-  Object.entries(byDay).forEach(([date, acts]) => {
-    const day = document.createElement('section');
-    day.className = 'day';
-    day.innerHTML = `<h2>${date}</h2>`;
+  order.forEach(date => {
+    const acts = byDay[date];
+    const m = date.match(/(\w+) (\d+) (\w+)/) || [];
+    const num = m[2] || '', wd = WD[m[1]] || m[1] || '', mo = m[3] || '';
+    const card = document.createElement('section');
+    card.className = 'card daycard';
+    card.innerHTML = `<h3><span class="num">${num}</span><span><span class="wd">${wd}</span><br><span class="mo">${mo} December</span></span></h3><hr>`;
     acts.forEach(a => {
       const names = (a.who || '').split(',').map(s => s.trim()).filter(Boolean);
       const joined = myName && names.includes(myName);
+      const b = badgeFor(a.status);
       const div = document.createElement('div');
       div.className = 'act';
-      div.innerHTML = `<strong>${a.activity}</strong> ` +
-        (a.status ? `<span class="badge ${/Booked/.test(a.status) ? 'booked' : ''}">${a.status}</span>` : '') +
-        `<div class="meta">${[a.time, a.cost].filter(Boolean).join(' · ')}${a.link && a.link !== '-' ? ` · <a href="${a.link}" target="_blank" rel="noopener">Book</a>` : ''}</div>` +
-        (a.notes ? `<div class="meta">${a.notes}</div>` : '') +
-        `<div class="names">${names.length ? names.map(n => `<span class="chip">${n}</span>`).join('') : '<span class="meta">No one in yet</span>'}</div>`;
+      const det = [a.time, a.cost].filter(x => x && x !== '-').join(' · ');
+      div.innerHTML = `<div class="row"><span class="title">${a.activity}</span><span class="badge ${b.cls}">${b.text}</span></div>` +
+        (det ? `<div class="det">${det}</div>` : '') +
+        (a.notes ? `<div class="det">${a.notes}</div>` : '') +
+        `<div class="names">${names.length ? names.map(n => `<span class="chip">${n}</span>`).join('') : '<span class="det">No one in yet</span>'}</div>` +
+        (a.link && a.link !== '-' ? `<a class="booklink" href="${a.link}" target="_blank" rel="noopener">Book</a><br>` : '');
       const btn = document.createElement('button');
+      btn.className = 'btn' + (joined ? ' joined' : '');
       btn.textContent = joined ? '✓ I’m in — tap to leave' : 'I’m in';
-      btn.className = joined ? 'joined' : '';
       btn.onclick = () => toggleName(date, a.activity, joined, btn);
       div.appendChild(btn);
-      day.appendChild(div);
+      card.appendChild(div);
     });
-    planEl.appendChild(day);
+    planEl.appendChild(card);
   });
+  // Who's going
+  const allNames = [...new Set(rows.flatMap(r => String(r[6] || '').split(',').map(s => s.trim()).filter(Boolean)))];
+  const peopleEl = document.getElementById('people');
+  peopleEl.innerHTML = allNames.length
+    ? allNames.map(n => `<div class="person"><div class="av">${n[0].toUpperCase()}</div><div class="nm">${n}</div><div class="rl">Sydney trip</div></div>`).join('')
+    : '<p class="sub">No names in the sheet yet — be the first to tap “I’m in”.</p>';
+  document.getElementById('whoSub').textContent = `${allNames.length} friend${allNames.length === 1 ? '' : 's'} signed up so far · Names come from the sheet.`;
+}
+
+async function loadBookings() {
+  try {
+    const res = await fetch(BOOK_CSV);
+    const rows = parseCSV(await res.text()).slice(1);
+    const list = document.getElementById('bookingList');
+    const extras = document.getElementById('extrasList');
+    list.innerHTML = ''; extras.innerHTML = '';
+    rows.forEach(r => {
+      const [what, cost, link, status, by, notes] = r;
+      const isPossible = /Possible/.test(notes || '');
+      const b = badgeFor(status);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.innerHTML = `<div class="row" style="display:flex;justify-content:space-between;gap:10px"><span class="title" style="color:var(--ink);font-weight:700;font-size:16px">${what}</span><span class="badge ${b.cls}">${b.text}</span></div>` +
+        `<div class="det" style="color:var(--muted);font-size:14px;margin-top:6px">${cost || ''}${by ? ' · Booked by ' + by : ''}</div>` +
+        (notes ? `<div class="det" style="color:var(--muted);font-size:14px">${notes}</div>` : '') +
+        (link && link !== '-' ? `<a class="booklink" href="${link}" target="_blank" rel="noopener">Book</a>` : '');
+      (isPossible ? extras : list).appendChild(card);
+    });
+  } catch (err) { /* bookings are a bonus; plan above is the core */ }
 }
 
 async function toggleName(date, activity, joined, btn) {
   const name = nameInput.value.trim();
   if (!name) { alert('Type your name at the top first.'); nameInput.focus(); return; }
-  if (SCRIPT_URL.includes('PASTE_YOUR')) { alert('The hub is not wired up to save yet — Abel is still setting up the link.'); return; }
   btn.disabled = true;
   statusEl.textContent = 'Saving…';
   try {
-    // Write via GET, not POST: a POST to an Apps Script /exec URL is
-    // redirected by Google and the body is lost, so the name never arrived.
-    // A GET keeps its parameters through the redirect.
-    // mode 'no-cors' means we cannot read the reply, so we verify by
-    // re-reading the sheet and only then claim it worked.
-    const url = SCRIPT_URL + '?' + new URLSearchParams({
-      name, date, activity, action: joined ? 'remove' : 'add'
-    }).toString();
+    const url = SCRIPT_URL + '?' + new URLSearchParams({ name, date, activity, action: joined ? 'remove' : 'add' }).toString();
     await fetch(url, { mode: 'no-cors' });
     localStorage.setItem('sydneyHubName', name);
-    await new Promise(r => setTimeout(r, 2000)); // give the sheet a moment
+    await new Promise(r => setTimeout(r, 2000));
     const rows = await loadPlan();
-    const row = rows.find(r => r[0] === date && r[1] === activity);
+    const row = rows.find(r => r[1] === activity);
     const names = row ? String(row[6] || '').split(',').map(s => s.trim()).filter(Boolean) : [];
     const present = names.includes(name);
     if (!joined && present) statusEl.textContent = 'Added you to the sheet ✓';
@@ -143,6 +302,7 @@ async function toggleName(date, activity, joined, btn) {
 
 nameInput.addEventListener('change', loadPlan);
 loadPlan();
+loadBookings();
 </script>
 </body>
 </html>
